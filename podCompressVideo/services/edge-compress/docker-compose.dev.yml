@@ -1,0 +1,31 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  edge-compress:
+    build: .
+    image: vidp-edge-compress:dev
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "8002:8002"
+    environment:
+      OUTPUT_DIR: /data/compressed
+      TRANSPORT_MODE: redis
+      BROKER_URL: redis://redis:6379/0
+      INPUT_QUEUE: jobs.to_compress
+      OUTPUT_QUEUE: jobs.ready_to_sync
+      FFMPEG_MAX_THREADS: "2"
+    volumes:
+      - ../../data:/data
+    mem_limit: 512m
+    cpus: "2.0"
+

@@ -1,0 +1,244 @@
+{
+  "$defs": {
+    "CompressionMetrics": {
+      "description": "Métriques produites par le bloc compression pour Prometheus et le rapport.",
+      "properties": {
+        "policy_applied": {
+          "$ref": "#/$defs/Policy"
+        },
+        "profile_used": {
+          "title": "Profile Used",
+          "type": "string"
+        },
+        "codec": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Codec"
+        },
+        "preset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preset"
+        },
+        "input_bytes": {
+          "minimum": 0,
+          "title": "Input Bytes",
+          "type": "integer"
+        },
+        "output_bytes": {
+          "minimum": 0,
+          "title": "Output Bytes",
+          "type": "integer"
+        },
+        "bytes_saved": {
+          "title": "Bytes Saved",
+          "type": "integer"
+        },
+        "compression_ratio": {
+          "minimum": 0.0,
+          "title": "Compression Ratio",
+          "type": "number"
+        },
+        "video_duration_sec": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Video Duration Sec"
+        },
+        "processing_duration_ms": {
+          "minimum": 0,
+          "title": "Processing Duration Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "policy_applied",
+        "profile_used",
+        "input_bytes",
+        "output_bytes",
+        "bytes_saved",
+        "compression_ratio",
+        "processing_duration_ms"
+      ],
+      "title": "CompressionMetrics",
+      "type": "object"
+    },
+    "JobError": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "JobError",
+      "type": "object"
+    },
+    "JobStatus": {
+      "enum": [
+        "completed",
+        "passthrough",
+        "dropped",
+        "failed"
+      ],
+      "title": "JobStatus",
+      "type": "string"
+    },
+    "Policy": {
+      "enum": [
+        "cloud_only",
+        "edge_first",
+        "hybrid_adaptive"
+      ],
+      "title": "Policy",
+      "type": "string"
+    }
+  },
+  "description": "Contrat de SORTIE envoyé vers le bloc aval (Buffer Edge).",
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "job_id": {
+      "title": "Job Id",
+      "type": "string"
+    },
+    "stage": {
+      "default": "compression",
+      "title": "Stage",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/JobStatus"
+    },
+    "event_created_at": {
+      "format": "date-time",
+      "title": "Event Created At",
+      "type": "string"
+    },
+    "stage_started_at": {
+      "format": "date-time",
+      "title": "Stage Started At",
+      "type": "string"
+    },
+    "stage_finished_at": {
+      "format": "date-time",
+      "title": "Stage Finished At",
+      "type": "string"
+    },
+    "source_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Id"
+    },
+    "output_uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Output Uri"
+    },
+    "checksum_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Checksum Sha256"
+    },
+    "subtitles_uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Subtitles Uri"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+    },
+    "compression_metrics": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CompressionMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/JobError"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "job_id",
+    "status",
+    "event_created_at",
+    "stage_started_at",
+    "stage_finished_at"
+  ],
+  "title": "CompressionResult",
+  "type": "object"
+}

@@ -1,0 +1,11 @@
+# Dossier partagé par tous les pods (vidéos d'entrée + résultats).
+# Sur k3s/k3d, la classe "local-path" crée ce dossier sur le nœud.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vidp-data
+spec:
+  accessModes: [ReadWriteOnce]      # OK : tous les pods tournent sur le même nœud
+  storageClassName: local-path
+  resources:
+    requests: { storage: 5Gi }

@@ -1,0 +1,48 @@
+# Pod de compression (code dans podCompressVideo/)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: downscale
+  labels: { app: downscale }
+spec:
+  replicas: 1
+  # L'ancien pod s'arrête avant que le nouveau démarre : sinon il peut encore
+  # prendre une tâche dans la file avec son ancienne configuration.
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: downscale }
+  template:
+    metadata:
+      labels: { app: downscale }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: downscale
+          image: vidp-downscale:1.0       # image importée dans k3d par setup.ps1
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 8002 }]   # /health, /ready, /metrics
+          env:
+            - { name: TRANSPORT_MODE,      value: "redis-list" }  # mêmes files que les autres pods
+            - { name: BROKER_URL,          value: "redis://redis:6379/0" }
+            - { name: INPUT_QUEUE,         value: "downscale" }
+            - { name: OUTPUT_QUEUE,        value: "done" }        # plus tard : envoi vers AWS
+            - { name: COMPRESSION_PROFILE, value: "low_bw_480p" }
+            - { name: OUTPUT_DIR,          value: "/data/compressed" }
+            - { name: FFMPEG_MAX_THREADS,  value: "2" }
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests: { cpu: "500m", memory: "256Mi" }
+            limits:   { cpu: "2",    memory: "1Gi" }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: vidp-data }

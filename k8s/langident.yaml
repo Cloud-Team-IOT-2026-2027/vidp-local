@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: langident
+  labels: { app: langident }
+spec:
+  replicas: 1
+  # L'ancien pod s'arrête avant que le nouveau démarre : sinon il peut encore
+  # prendre une tâche dans la file avec son ancienne configuration.
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: langident }
+  template:
+    metadata:
+      labels: { app: langident }
+    spec:
+      # Sinon Kubernetes ajoute REDIS_PORT=tcp://10.43.x.x:6379 (lien automatique
+      # vers le Service "redis"), ce qui fait planter le code au démarrage.
+      enableServiceLinks: false
+      containers:
+        - name: langident
+          image: vidp-langident:1.0       # image importée dans k3d par setup.ps1
+          imagePullPolicy: IfNotPresent
+          env:
+            - { name: REDIS_HOST,  value: "redis" }
+            - { name: IN_QUEUE,    value: "langident" }   # plus tard : rempli par Animal detect
+            - { name: OUT_QUEUE,   value: "subtitle" }
+            - { name: CPU_THREADS, value: "2" }
+          resources:
+            requests: { cpu: "250m", memory: "512Mi" }
+            limits:   { cpu: "2",    memory: "1536Mi" }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: vidp-data }

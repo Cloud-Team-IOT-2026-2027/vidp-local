@@ -1,0 +1,243 @@
+{
+  "$defs": {
+    "CompressionMode": {
+      "enum": [
+        "passthrough",
+        "compress",
+        "drop"
+      ],
+      "title": "CompressionMode",
+      "type": "string"
+    },
+    "CompressionProfile": {
+      "description": "Paramètres de compression souhaités (preset nommé + surcharges optionnelles).",
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/CompressionMode",
+          "default": "compress"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "standard_720p",
+          "description": "Preset cible ou 'auto'",
+          "title": "Name"
+        },
+        "codec": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Codec"
+        },
+        "preset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preset"
+        },
+        "crf": {
+          "anyOf": [
+            {
+              "maximum": 51,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Crf"
+        },
+        "max_height": {
+          "anyOf": [
+            {
+              "maximum": 2160,
+              "minimum": 144,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Height"
+        },
+        "max_bitrate_kbps": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Bitrate Kbps"
+        },
+        "audio_bitrate_kbps": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audio Bitrate Kbps"
+        },
+        "threads": {
+          "anyOf": [
+            {
+              "maximum": 32,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Threads"
+        }
+      },
+      "title": "CompressionProfile",
+      "type": "object"
+    },
+    "Policy": {
+      "enum": [
+        "cloud_only",
+        "edge_first",
+        "hybrid_adaptive"
+      ],
+      "title": "Policy",
+      "type": "string"
+    },
+    "Segment": {
+      "description": "Plage temporelle utile à extraire de la vidéo source.",
+      "properties": {
+        "start_sec": {
+          "description": "Début du segment en secondes",
+          "minimum": 0.0,
+          "title": "Start Sec",
+          "type": "number"
+        },
+        "end_sec": {
+          "description": "Fin du segment en secondes",
+          "exclusiveMinimum": 0.0,
+          "title": "End Sec",
+          "type": "number"
+        }
+      },
+      "required": [
+        "start_sec",
+        "end_sec"
+      ],
+      "title": "Segment",
+      "type": "object"
+    }
+  },
+  "description": "Contrat d'ENTRÉE reçu depuis le bloc amont (Ingestion / Détection).",
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "job_id": {
+      "description": "UUID unique du job",
+      "minLength": 1,
+      "title": "Job Id",
+      "type": "string"
+    },
+    "event_created_at": {
+      "description": "Timestamp UTC d'origine",
+      "format": "date-time",
+      "title": "Event Created At",
+      "type": "string"
+    },
+    "source_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Identifiant caméra/source",
+      "title": "Source Id"
+    },
+    "input_uri": {
+      "description": "Chemin local ou URI stockage",
+      "minLength": 1,
+      "title": "Input Uri",
+      "type": "string"
+    },
+    "policy": {
+      "$ref": "#/$defs/Policy",
+      "default": "edge_first"
+    },
+    "profile": {
+      "$ref": "#/$defs/CompressionProfile"
+    },
+    "segments": {
+      "items": {
+        "$ref": "#/$defs/Segment"
+      },
+      "title": "Segments",
+      "type": "array"
+    },
+    "subtitles_uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Subtitles Uri"
+    },
+    "mux_subtitles": {
+      "default": false,
+      "title": "Mux Subtitles",
+      "type": "boolean"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+    }
+  },
+  "required": [
+    "job_id",
+    "event_created_at",
+    "input_uri"
+  ],
+  "title": "CompressionJob",
+  "type": "object"
+}

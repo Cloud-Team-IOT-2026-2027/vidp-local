@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: subtitle
+  labels: { app: subtitle }
+spec:
+  replicas: 1
+  # L'ancien pod s'arrête avant que le nouveau démarre : sinon il peut encore
+  # prendre une tâche dans la file avec son ancienne configuration.
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: subtitle }
+  template:
+    metadata:
+      labels: { app: subtitle }
+    spec:
+      # Sinon Kubernetes ajoute REDIS_PORT=tcp://10.43.x.x:6379 (lien automatique
+      # vers le Service "redis"), ce qui fait planter le code au démarrage.
+      enableServiceLinks: false
+      containers:
+        - name: subtitle
+          image: vidp-subtitle:1.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - { name: REDIS_HOST,    value: "redis" }
+            - { name: IN_QUEUE,      value: "subtitle" }
+            - { name: OUT_QUEUE,     value: "downscale" }
+            - { name: SUBTITLE_TASK, value: "transcribe" }
+            - { name: CPU_THREADS,   value: "2" }
+          resources:
+            requests: { cpu: "500m", memory: "768Mi" }
+            limits:   { cpu: "2",    memory: "2Gi" }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: vidp-data }
